@@ -58,14 +58,52 @@ Behind a reverse proxy, forward the enabled `/.well-known/` routes, `/ucp/` and 
 
 ## Compatibility
 
-PHP 8.3, 8.4 or 8.5; Magento Open Source 2.4.7 or later, or Mage-OS. UCP MCP needs `mcp/sdk` 0.10. Mage-OS projects ship Bricklayer (`inchoo/magento-bricklayer`), which accepts only SDK 0.3 or 1.x, so remove it before installing the full suite:
+PHP 8.3, 8.4 or 8.5. Checked with Composer on a PHP 8.3 server:
+
+| Platform | Full suite | Audit only | Status |
+|---|---|---|---|
+| Mage-OS 4.0 | ✅ after removing Bricklayer (below) | ✅ | Installed from Packagist and tested on every release |
+| Mage-OS 1.3, 2.3, 3.6 | ✅ | ✅ | Composer resolves it; needs PHP 8.3 or later |
+| Magento Open Source 2.4.8 | ✅ | ✅ | Composer resolves it |
+| Magento Open Source 2.4.7 | ❌ | ❌ | Current Composer blocks the `league/flysystem` 2.x that Magento 2.4.7 itself requires, over a security advisory; this stops any `composer require` on 2.4.7. Upgrade to 2.4.8 |
+| Magento Open Source 2.4.6 and older | ❌ | ❌ | Supports PHP 8.1 and 8.2 only; these packages need PHP 8.3. Markdown Content and UCP on their own support PHP 8.1 and Magento 2.4.6 |
+
+## Installation problems
+
+Composer checks every requirement before it changes anything. When something does not fit it stops with `Your requirements could not be resolved to an installable set of packages.`, lists the requirements that clash, and leaves `composer.json` as it was.
+
+**Bricklayer and the MCP SDK** (Mage-OS 4.0 projects):
+
+```
+- Root composer.json requires inchoo/magento-bricklayer ^1.18 -> satisfiable by inchoo/magento-bricklayer[1.18.0].
+- inchoo/magento-bricklayer 1.18.0 requires mcp/sdk ^0.3 || ^1.0 -> satisfiable by mcp/sdk[v0.3.0].
+- qoliber/ucp-mcp 1.0.0 requires mcp/sdk ^0.10 -> satisfiable by mcp/sdk[v0.10.0].
+```
+
+Bricklayer is a development tool in Mage-OS 4.0's project template; it accepts the MCP SDK 0.3 or 1.x, and UCP MCP needs 0.10. Remove it (it is under `require-dev`, so a plain `composer remove` keeps it) and require the suite again:
 
 ```bash
 composer remove --dev inchoo/magento-bricklayer
 composer require qoliber/ai-readiness-suite
 ```
 
-Every package except UCP MCP installs beside Bricklayer, including the whole [AI Readiness Audit](https://github.com/qoliber/ai-readiness-audit).
+To keep Bricklayer, install everything but UCP MCP: `composer require qoliber/ai-readiness-audit qoliber/markdown-content qoliber/agent-readiness qoliber/agent-readiness-markdown qoliber/ucp qoliber/agent-readiness-ucp`.
+
+**PHP older than 8.3:**
+
+```
+- qoliber/agent-readiness-audit 1.0.0 requires php ~8.3.0 || ~8.4.0 || ~8.5.0 -> your php version (8.2.x) does not satisfy that requirement.
+```
+
+Run the store on PHP 8.3, 8.4 or 8.5. On Magento Open Source that means 2.4.7 or later.
+
+**Magento Open Source 2.4.7:**
+
+```
+- magento/product-community-edition 2.4.7-p10 requires league/flysystem ^2.4 -> found league/flysystem[2.4.0, ..., 2.5.0] but these were not loaded, because they are affected by security advisories ("PKSA-w9tt-7782-78jx").
+```
+
+This comes from Magento 2.4.7 itself, not from these packages: Composer refuses the version of `league/flysystem` it requires. Upgrade to Magento 2.4.8, or resolve the advisory for your project with your security team before installing anything new.
 
 ## Tests
 
