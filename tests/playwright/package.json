@@ -1,0 +1,14 @@
+{
+    "name": "qoliber-ai-readiness-suite-integration",
+    "private": true,
+    "description": "Integration tests of the Qoliber AI Readiness bundle: the catalog every agent surface exposes, and the audit of a Magento storefront running the storefront modules.",
+    "scripts": {
+        "test": "playwright test",
+        "typecheck": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.63.0",
+        "@types/node": "^22.0.0",
+        "typescript": "^5.5.0"
+    }
+}

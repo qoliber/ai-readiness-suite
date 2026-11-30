@@ -1,0 +1,19 @@
+# AI Readiness Suite for Magento 2 and Mage-OS
+
+> Open-source (MIT) Composer metapackage by Qoliber that installs twelve Magento 2 / Mage-OS modules: Markdown Content (pages as Markdown for clients that send Accept: text/markdown), Agent Readiness (Search for Agents, API catalog, Agentic Resource Discovery, WebMCP, robots.txt rules for AI crawlers), UCP and UCP MCP (the catalog over the Universal Commerce Protocol, by REST and as MCP tools), and the AI Readiness Audit (an admin audit of what agents find on a store view). Install with `composer require qoliber/ai-readiness-suite`. With the suite enabled a store reaches Verified level 4, Agent-Integrated, in the audit.
+
+## Docs
+
+- [Suite README](https://raw.githubusercontent.com/qoliber/ai-readiness-suite/main/README.md): packages, how they fit together, setup, compatibility, tests
+- [AI Readiness Audit](https://raw.githubusercontent.com/qoliber/ai-readiness-audit/main/llms.txt): the audit's own llms.txt and documentation
+- [Markdown Content](https://raw.githubusercontent.com/qoliber/markdown-content/main/README.md): Markdown responses, templates, configuration
+- [Markdown Content docs](https://raw.githubusercontent.com/qoliber/markdown-content/main/docs/README.md): installation, configuration, usage, troubleshooting, developer guide
+- [Agent Readiness](https://raw.githubusercontent.com/qoliber/agent-readiness/main/README.md): Search for Agents, discovery documents, crawler policy
+- [UCP](https://raw.githubusercontent.com/qoliber/ucp/main/README.md): UCP catalog REST binding, agent onboarding, limits
+- [UCP MCP](https://raw.githubusercontent.com/qoliber/ucp-mcp/main/README.md): remote MCP transport and Server Card
+
+## Optional
+
+- [Changelog](https://raw.githubusercontent.com/qoliber/ai-readiness-suite/main/CHANGELOG.md)
+- [Agent Readiness Markdown](https://raw.githubusercontent.com/qoliber/agent-readiness-markdown/main/README.md)
+- [Agent Readiness UCP](https://raw.githubusercontent.com/qoliber/agent-readiness-ucp/main/README.md)

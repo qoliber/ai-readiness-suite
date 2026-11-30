@@ -1,0 +1,158 @@
+# Release gate: installs the packages the way a store does. It checks out each package repository,
+# packs it into a versioned Composer archive, installs the archives into a brand-new Magento or Mage-OS
+# project (no path repository, no symlink, nothing generated beforehand), runs setup, DI compilation
+# and static content deployment, serves the store over HTTPS and runs the packages' tests there.
+#
+# Magento Open Source jobs need the repository secrets MAGENTO_PUBLIC_KEY and MAGENTO_PRIVATE_KEY
+# (repo.magento.com access keys) and are skipped without them.
+name: Release gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['*']
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: release-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: ${{ matrix.edition }} ${{ matrix.version }} · PHP ${{ matrix.php }} · ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { edition: mage-os, version: 4.0.0, php: '8.4', mode: developer }
+          - { edition: mage-os, version: 4.0.0, php: '8.4', mode: production }
+          - { edition: mage-os, version: 4.0.0, php: '8.5', mode: developer }
+          - { edition: magento, version: 2.4.8-p3, php: '8.4', mode: developer }
+          - { edition: magento, version: 2.4.7-p8, php: '8.3', mode: production }
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: gate
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -pgate" --health-interval=10s --health-retries=10
+      opensearch:
+        image: opensearchproject/opensearch:2.19.4
+        env:
+          discovery.type: single-node
+          DISABLE_SECURITY_PLUGIN: 'true'
+          OPENSEARCH_JAVA_OPTS: -Xms1g -Xmx1g
+        ports: ['9200:9200']
+    env:
+      HOST: agent-readiness-ci.test
+      WORKDIR: ${{ github.workspace }}/../gate
+      ARTIFACTS: ${{ github.workspace }}/../artifacts
+      PACKAGES: agent-readiness-audit agent-readiness-discoverability agent-readiness-content agent-readiness-bot-access agent-readiness-capabilities agent-readiness-commerce markdown-content agent-readiness agent-readiness-markdown agent-readiness-ucp ucp ucp-mcp
+      MAGENTO_PUBLIC_KEY: ${{ secrets.MAGENTO_PUBLIC_KEY }}
+      MAGENTO_PRIVATE_KEY: ${{ secrets.MAGENTO_PRIVATE_KEY }}
+    steps:
+      - name: Skip Magento Open Source without repo.magento.com keys
+        if: matrix.edition == 'magento' && env.MAGENTO_PUBLIC_KEY == ''
+        run: echo "SKIP=1" >> "$GITHUB_ENV" && echo "::notice::Add MAGENTO_PUBLIC_KEY and MAGENTO_PRIVATE_KEY to run this job."
+
+      - uses: actions/checkout@v4
+        if: env.SKIP != '1'
+
+      - uses: shivammathur/setup-php@v2
+        if: env.SKIP != '1'
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: bcmath, ctype, curl, dom, gd, hash, iconv, intl, mbstring, openssl, pdo_mysql, simplexml, soap, sockets, sodium, xsl, zip
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
+        with:
+          node-version: 22
+
+      - name: Web server, host names and registry credentials
+        if: env.SKIP != '1'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq nginx "php${{ matrix.php }}-fpm"
+          echo "127.0.0.1 $HOST agent-readiness-qa.test" | sudo tee -a /etc/hosts
+          if [ -n "$MAGENTO_PUBLIC_KEY" ]; then
+            composer config --global http-basic.repo.magento.com "$MAGENTO_PUBLIC_KEY" "$MAGENTO_PRIVATE_KEY"
+          fi
+
+      - name: Check out and pack the packages
+        if: env.SKIP != '1'
+        run: |
+          mkdir -p "$ARTIFACTS" ../packages
+          for repo in $PACKAGES; do
+            git clone --depth 1 "https://github.com/qoliber/$repo.git" "../packages/$repo"
+          done
+          dev/ci/build-artifacts.sh "$ARTIFACTS" ../packages/* .
+
+      - name: Install into a fresh ${{ matrix.edition }} ${{ matrix.version }} project
+        if: env.SKIP != '1'
+        env:
+          EDITION: ${{ matrix.edition }}
+          VERSION: ${{ matrix.version }}
+          CASE: full-bundle
+          MODE: ${{ matrix.mode }}
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_USER: root
+          DB_PASSWORD: gate
+          DB_NAME: release_gate
+          SEARCH_HOST: 127.0.0.1
+          SEARCH_PORT: '9200'
+          BASE_URL: https://agent-readiness-ci.test/
+          RUN_TESTS: '0'
+        run: mkdir -p "$WORKDIR" && dev/ci/install-fresh.sh
+
+      - name: Serve the store over HTTPS
+        if: env.SKIP != '1'
+        run: dev/ci/serve.sh "$WORKDIR" "$HOST" "${{ matrix.php }}"
+
+      - name: Unit tests of the installed packages
+        if: env.SKIP != '1'
+        working-directory: ${{ env.WORKDIR }}
+        run: |
+          for suite in vendor/qoliber/*/Test/Unit; do
+            php vendor/bin/phpunit --do-not-cache-result --bootstrap dev/tests/unit/framework/bootstrap.php "$suite"
+          done
+
+      - name: The audit package's Playwright suite
+        if: env.SKIP != '1'
+        working-directory: ${{ env.WORKDIR }}/vendor/qoliber/agent-readiness-audit/Test/Playwright
+        env:
+          MAGENTO_ROOT: ${{ env.WORKDIR }}
+          AUDIT_QA_DATABASE: release_gate
+          CI: '1'
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - name: The suite's integration tests (catalog on every agent surface, MCP at runtime, real-storefront audit)
+        if: env.SKIP != '1'
+        working-directory: tests/playwright
+        env:
+          MAGENTO_ROOT: ${{ env.WORKDIR }}
+          AUDIT_QA_DATABASE: release_gate
+          CI: '1'
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright test
+      - name: Keep the failing run's results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.edition }}-${{ matrix.version }}-${{ matrix.php }}-${{ matrix.mode }}
+          path: |
+            ${{ env.WORKDIR }}/vendor/qoliber/agent-readiness-audit/Test/Playwright/test-results
+            tests/playwright/test-results
+            ${{ env.WORKDIR }}/var/log
+          retention-days: 7

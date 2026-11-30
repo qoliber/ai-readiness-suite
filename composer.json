@@ -1,0 +1,44 @@
+{
+    "name": "qoliber/ai-readiness-suite",
+    "description": "Qoliber storefront discovery, Markdown, UCP catalog access, and AI readiness auditing on Magento and Mage-OS.",
+    "type": "metapackage",
+    "version": "1.1.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "qoliber",
+            "email": "extensions@qoliber.com",
+            "homepage": "https://qoliber.com"
+        }
+    ],
+    "homepage": "https://github.com/qoliber/ai-readiness-suite",
+    "support": {
+        "email": "extensions@qoliber.com",
+        "issues": "https://github.com/qoliber/ai-readiness-suite/issues",
+        "source": "https://github.com/qoliber/ai-readiness-suite",
+        "docs": "https://github.com/qoliber/ai-readiness-suite#readme",
+        "security": "https://security.qoliber.com"
+    },
+    "keywords": [
+        "magento",
+        "magento2",
+        "mage-os",
+        "ai",
+        "ai-agents"
+    ],
+    "require": {
+        "php": "^8.3",
+        "qoliber/agent-readiness": "^1.0",
+        "qoliber/agent-readiness-audit": "^1.1",
+        "qoliber/agent-readiness-bot-access": "^1.1",
+        "qoliber/agent-readiness-capabilities": "^1.1",
+        "qoliber/agent-readiness-commerce": "^1.1",
+        "qoliber/agent-readiness-content": "^1.1",
+        "qoliber/agent-readiness-discoverability": "^1.1",
+        "qoliber/agent-readiness-markdown": "^1.0",
+        "qoliber/agent-readiness-ucp": "^1.0",
+        "qoliber/markdown-content": "^1.0",
+        "qoliber/ucp": "^1.1",
+        "qoliber/ucp-mcp": "^1.0"
+    }
+}
