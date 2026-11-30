@@ -33,7 +33,16 @@ php_admin_value[memory_limit] = 2G
 php_admin_value[max_execution_time] = 120
 php_admin_flag[opcache.enable] = on
 CONF
-"php-fpm$php" --fpm-config "$state/php-fpm.conf"
+# setup-php installs the FPM binary next to the CLI; distributions name it php-fpm<version>.
+fpm=""
+for candidate in "php-fpm$php" "/usr/sbin/php-fpm$php" php-fpm /usr/sbin/php-fpm; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+        fpm="$(command -v "$candidate")"
+        break
+    fi
+done
+[ -n "$fpm" ] || { echo "No PHP-FPM binary for PHP $php was found." >&2; exit 1; }
+"$fpm" --fpm-config "$state/php-fpm.conf"
 
 sudo tee /etc/nginx/conf.d/release-gate.conf >/dev/null <<CONF
 upstream fastcgi_backend {

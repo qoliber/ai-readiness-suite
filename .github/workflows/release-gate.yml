@@ -50,8 +50,9 @@ jobs:
         ports: ['9200:9200']
     env:
       HOST: agent-readiness-ci.test
-      WORKDIR: ${{ github.workspace }}/../gate
-      ARTIFACTS: ${{ github.workspace }}/../artifacts
+      # Outside the runner's home directory, which nginx's worker user cannot enter.
+      WORKDIR: /tmp/release-gate/store
+      ARTIFACTS: /tmp/release-gate/artifacts
       PACKAGES: agent-readiness-audit agent-readiness-discoverability agent-readiness-content agent-readiness-bot-access agent-readiness-capabilities agent-readiness-commerce markdown-content agent-readiness agent-readiness-markdown agent-readiness-ucp ucp ucp-mcp
       MAGENTO_PUBLIC_KEY: ${{ secrets.MAGENTO_PUBLIC_KEY }}
       MAGENTO_PRIVATE_KEY: ${{ secrets.MAGENTO_PRIVATE_KEY }}
@@ -79,7 +80,8 @@ jobs:
       - name: Web server, host names and registry credentials
         if: env.SKIP != '1'
         run: |
-          sudo apt-get update -q && sudo apt-get install -yq nginx "php${{ matrix.php }}-fpm"
+          # setup-php already installed PHP-FPM for this PHP version; nginx comes from Ubuntu.
+          sudo apt-get update -q && sudo apt-get install -yq nginx
           echo "127.0.0.1 $HOST agent-readiness-qa.test" | sudo tee -a /etc/hosts
           if [ -n "$MAGENTO_PUBLIC_KEY" ]; then
             composer config --global http-basic.repo.magento.com "$MAGENTO_PUBLIC_KEY" "$MAGENTO_PRIVATE_KEY"
@@ -88,11 +90,11 @@ jobs:
       - name: Check out and pack the packages
         if: env.SKIP != '1'
         run: |
-          mkdir -p "$ARTIFACTS" ../packages
+          mkdir -p "$ARTIFACTS" /tmp/release-gate/packages
           for repo in $PACKAGES; do
-            git clone --depth 1 "https://github.com/qoliber/$repo.git" "../packages/$repo"
+            git clone --depth 1 "https://github.com/qoliber/$repo.git" "/tmp/release-gate/packages/$repo"
           done
-          dev/ci/build-artifacts.sh "$ARTIFACTS" ../packages/* .
+          dev/ci/build-artifacts.sh "$ARTIFACTS" /tmp/release-gate/packages/* .
 
       - name: Install into a fresh ${{ matrix.edition }} ${{ matrix.version }} project
         if: env.SKIP != '1'
