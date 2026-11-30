@@ -62,8 +62,10 @@ esac
 if [ "$CASE" = full-bundle ] && grep -q '"inchoo/magento-bricklayer"' composer.json; then
     # Mage-OS projects ship Bricklayer, which needs mcp/sdk 0.3 or 1.x; UCP MCP needs 0.10.
     step "Remove Bricklayer: its mcp/sdk range excludes the 0.10 that UCP MCP needs"
-    composer remove --no-update --no-interaction inchoo/magento-bricklayer \
-        || composer remove --dev --no-update --no-interaction inchoo/magento-bricklayer
+    # Mage-OS lists it under require-dev; a plain remove only warns about that and keeps it.
+    composer remove --dev --no-update --no-interaction inchoo/magento-bricklayer || true
+    composer remove --no-update --no-interaction inchoo/magento-bricklayer || true
+    if grep -q '"inchoo/magento-bricklayer"' composer.json; then fail "Bricklayer is still required"; fi
 fi
 
 step "Require ${requires[*]}"

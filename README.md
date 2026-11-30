@@ -61,7 +61,7 @@ Behind a reverse proxy, forward the enabled `/.well-known/` routes, `/ucp/` and 
 PHP 8.3, 8.4 or 8.5; Magento Open Source 2.4.7 or later, or Mage-OS. UCP MCP needs `mcp/sdk` 0.10. Mage-OS projects ship Bricklayer (`inchoo/magento-bricklayer`), which accepts only SDK 0.3 or 1.x, so remove it before installing the full suite:
 
 ```bash
-composer remove inchoo/magento-bricklayer
+composer remove --dev inchoo/magento-bricklayer
 composer require qoliber/ai-readiness-suite
 ```
 
