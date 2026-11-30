@@ -59,6 +59,13 @@ case "$CASE" in
     *) fail "CASE must be audit-only, audit-bundle, audit-with-bricklayer or full-bundle" ;;
 esac
 
+if [ "$CASE" = full-bundle ] && grep -q '"inchoo/magento-bricklayer"' composer.json; then
+    # Mage-OS projects ship Bricklayer, which needs mcp/sdk 0.3 or 1.x; UCP MCP needs 0.10.
+    step "Remove Bricklayer: its mcp/sdk range excludes the 0.10 that UCP MCP needs"
+    composer remove --no-update --no-interaction inchoo/magento-bricklayer \
+        || composer remove --dev --no-update --no-interaction inchoo/magento-bricklayer
+fi
+
 step "Require ${requires[*]}"
 composer require --no-interaction --no-progress --update-with-all-dependencies "${requires[@]}"
 

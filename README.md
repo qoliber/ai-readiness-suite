@@ -58,7 +58,14 @@ Behind a reverse proxy, forward the enabled `/.well-known/` routes, `/ucp/` and 
 
 ## Compatibility
 
-PHP 8.3, 8.4 or 8.5; Magento Open Source 2.4.7 or later, or Mage-OS. UCP MCP needs `mcp/sdk` 0.10: a project that also requires another package pinned to an older SDK version cannot install the full suite until that package supports 0.10. The audit packages do not use the SDK and install beside it.
+PHP 8.3, 8.4 or 8.5; Magento Open Source 2.4.7 or later, or Mage-OS. UCP MCP needs `mcp/sdk` 0.10. Mage-OS projects ship Bricklayer (`inchoo/magento-bricklayer`), which accepts only SDK 0.3 or 1.x, so remove it before installing the full suite:
+
+```bash
+composer remove inchoo/magento-bricklayer
+composer require qoliber/ai-readiness-suite
+```
+
+Every package except UCP MCP installs beside Bricklayer, including the whole [AI Readiness Audit](https://github.com/qoliber/ai-readiness-audit).
 
 ## Tests
 
