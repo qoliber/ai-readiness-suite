@@ -28,12 +28,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Every platform Composer can install the packages on. Magento Open Source 2.4.7 is left out:
+        # Composer blocks the league/flysystem release it requires over a security advisory.
         include:
           - { edition: mage-os, version: 4.0.0, php: '8.4', mode: developer }
           - { edition: mage-os, version: 4.0.0, php: '8.4', mode: production }
           - { edition: mage-os, version: 4.0.0, php: '8.5', mode: developer }
-          - { edition: magento, version: 2.4.8-p3, php: '8.4', mode: developer }
-          - { edition: magento, version: 2.4.7-p8, php: '8.3', mode: production }
+          - { edition: mage-os, version: 3.6.0, php: '8.4', mode: developer }
+          - { edition: mage-os, version: 2.3.0, php: '8.3', mode: developer }
+          - { edition: mage-os, version: 1.3.1, php: '8.3', mode: developer }
+          - { edition: magento, version: 2.4.8-p4, php: '8.4', mode: developer }
+          - { edition: magento, version: 2.4.8-p4, php: '8.3', mode: production }
     services:
       mysql:
         image: mysql:8.0
