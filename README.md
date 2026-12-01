@@ -58,15 +58,18 @@ Behind a reverse proxy, forward the enabled `/.well-known/` routes, `/ucp/` and 
 
 ## Compatibility
 
-PHP 8.3, 8.4 or 8.5. Checked with Composer on a PHP 8.3 server:
+The packages require PHP 8.3, 8.4 or 8.5. Use the PHP version supported by your Magento or Mage-OS release.
 
-| Platform | Full suite | Audit only | Status |
+| Platform | Composer installation | Audit runtime | Full-suite runtime |
 |---|---|---|---|
-| Mage-OS 4.0 | ✅ after removing Bricklayer (below) | ✅ | Installed from Packagist and tested on every release |
-| Mage-OS 1.3, 2.3, 3.6 | ✅ | ✅ | Composer resolves it; needs PHP 8.3 or later |
-| Magento Open Source 2.4.8 | ✅ | ✅ | Composer resolves it |
-| Magento Open Source 2.4.7 | ❌ | ❌ | Current Composer blocks the `league/flysystem` 2.x that Magento 2.4.7 itself requires, over a security advisory; this stops any `composer require` on 2.4.7. Upgrade to 2.4.8 |
-| Magento Open Source 2.4.6 and older | ❌ | ❌ | Supports PHP 8.1 and 8.2 only; these packages need PHP 8.3. Markdown Content and UCP on their own support PHP 8.1 and Magento 2.4.6 |
+| Mage-OS 4.0.0 | Verified. Remove Bricklayer for the full suite as described below. | PHP 8.4 in developer and production modes. PHP 8.5 in developer mode. | PHP 8.4 in developer and production modes. PHP 8.5 in developer mode. |
+| Mage-OS 3.6.0 | Verified | PHP 8.4 in developer mode. | PHP 8.4 in developer mode. |
+| Mage-OS 2.3.0 and 1.3.1 | Verified | PHP 8.3 in developer mode. | PHP 8.3 in developer mode. |
+| Magento Open Source 2.4.8 | Resolves | Pending | Pending. The 2.4.8-p4 CI jobs require Magento repository credentials. |
+| Magento Open Source 2.4.7 | Blocked by Composer's security advisory on Magento's required `league/flysystem` 2.x. | — | — |
+| Magento Open Source 2.4.6 and older | Blocked by the packages' PHP 8.3 minimum. Markdown Content and UCP have separate PHP 8.1 requirements. | — | — |
+
+Each runtime entry is a fresh install from the packaged releases followed by every unit test and Playwright test. [Audit release gate](https://github.com/qoliber/ai-readiness-audit/actions/runs/46634307282) · [Full-suite release gate](https://github.com/qoliber/ai-readiness-suite/actions/runs/46635689251)
 
 ## Installation problems
 
@@ -95,7 +98,7 @@ To keep Bricklayer, install everything but UCP MCP: `composer require qoliber/ai
 - qoliber/agent-readiness-audit 1.0.0 requires php ~8.3.0 || ~8.4.0 || ~8.5.0 -> your php version (8.2.x) does not satisfy that requirement.
 ```
 
-Run the store on PHP 8.3, 8.4 or 8.5. On Magento Open Source that means 2.4.7 or later.
+Use PHP 8.3, 8.4 or 8.5 with a platform combination from the [compatibility table](#compatibility).
 
 **Magento Open Source 2.4.7:**
 
